@@ -55,7 +55,7 @@ const RoutePolyline: React.FC<{ coordinates: google.maps.LatLngLiteral[] }> = ({
     const polyline = new google.maps.Polyline({
       path: coordinates,
       geodesic: true,
-      strokeColor: '#22D3EE',
+      strokeColor: '#6EE7B7',
       strokeOpacity: 0.8,
       strokeWeight: 3,
       map,
@@ -280,47 +280,47 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
   }, [activeCenter, visiblePins.length, destination]);
 
   const getPinStyle = (pin: MapPinPoint) => {
-    if (pin.kind === 'gem') return { bg: '#F59E0B', border: '#78350F', glyph: '#0B1120' };
-    if (pin.kind === 'live') return { bg: '#10B981', border: '#064E3B', glyph: '#0B1120' };
-    if (pin.kind === 'hub') return { bg: '#06B6D4', border: '#164E63', glyph: '#0B1120' };
+    if (pin.kind === 'gem') return { bg: '#F59E0B', border: '#78350F', glyph: '#08161E' };
+    if (pin.kind === 'live') return { bg: '#6EE7B7', border: '#064E3B', glyph: '#08161E' };
+    if (pin.kind === 'hub') return { bg: '#50BAC4', border: '#14919B', glyph: '#08161E' };
     switch (pin.category) {
       case 'food':
-        return { bg: '#F59E0B', border: '#78350F', glyph: '#0B1120' };
+        return { bg: '#F59E0B', border: '#78350F', glyph: '#08161E' };
       case 'stay':
-        return { bg: '#10B981', border: '#064E3B', glyph: '#0B1120' };
+        return { bg: '#42C092', border: '#064E3B', glyph: '#08161E' };
       case 'nature':
-        return { bg: '#14B8A6', border: '#115E59', glyph: '#0B1120' };
+        return { bg: '#6EE7B7', border: '#14919B', glyph: '#08161E' };
       default:
-        return { bg: '#22D3EE', border: '#0E7490', glyph: '#0B1120' };
+        return { bg: '#50BAC4', border: '#0E7490', glyph: '#08161E' };
     }
   };
 
   const useGoogleMaps = Boolean(activeApiKey) && !googleAuthFailed;
 
   return (
-    <div className="w-full rounded-lg bg-[#131C2E] border border-[#24324A] overflow-hidden flex flex-col">
+    <div className="w-full rounded-[20px] bg-surface-container border border-outline-variant overflow-hidden flex flex-col">
       {/* Map Control Strip */}
-      <div className="px-3.5 py-2.5 bg-[#0F172A] border-b border-[#24324A] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-2.5 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <MapPin className="w-4 h-4 text-cyan-400 shrink-0" />
-          <span className="text-xs font-semibold text-slate-100 truncate">
+          <MapPin className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-xs font-semibold text-on-surface truncate">
             {destination ? `${destination} Route Map` : 'Global Interactive Route Map'}
           </span>
-          <span className="text-xs text-slate-500 font-mono tabular-nums">
+          <span className="text-xs text-on-surface-variant font-mono tabular-nums">
             · {visiblePins.length} {visiblePins.length === 1 ? 'pin' : 'pins'}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {days.length > 0 && (
-            <div className="flex items-center border border-[#24324A] rounded-md overflow-hidden text-xs">
+            <div className="flex items-center border border-outline-variant rounded-[10px] overflow-hidden text-xs">
               <button
                 type="button"
                 onClick={() => setSelectedDay('all')}
                 className={`px-2 py-1 transition cursor-pointer ${
                   selectedDay === 'all'
-                    ? 'bg-cyan-500/20 text-cyan-300 font-medium'
-                    : 'bg-[#131C2E] text-slate-400 hover:text-slate-200'
+                    ? 'bg-surface-container-high text-primary font-semibold'
+                    : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 All
@@ -330,10 +330,10 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                   type="button"
                   key={d.day}
                   onClick={() => setSelectedDay(d.day)}
-                  className={`px-2 py-1 border-l border-[#24324A] transition font-mono tabular-nums cursor-pointer ${
+                  className={`px-2 py-1 border-l border-outline-variant transition font-mono tabular-nums cursor-pointer ${
                     selectedDay === d.day
-                      ? 'bg-cyan-500/20 text-cyan-300 font-medium'
-                      : 'bg-[#131C2E] text-slate-400 hover:text-slate-200'
+                      ? 'bg-surface-container-high text-primary font-semibold'
+                      : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
                   D{d.day}
@@ -346,10 +346,10 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
             <button
               type="button"
               onClick={() => setShowGems((v) => !v)}
-              className={`px-2.5 py-1 rounded-md text-xs border transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-xs border transition cursor-pointer ${
                 showGems
-                  ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
-                  : 'border-[#24324A] bg-[#131C2E] text-slate-400 hover:text-slate-200'
+                  ? 'border-warning/50 bg-warning/10 text-warning'
+                  : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
               }`}
             >
               Local Gems
@@ -360,10 +360,10 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
             <button
               type="button"
               onClick={() => setFitTrigger((v) => v + 1)}
-              className="px-2.5 py-1 rounded-md text-xs border border-[#24324A] bg-[#131C2E] text-slate-300 hover:text-white hover:border-slate-500 transition flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-full text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface hover:border-primary/50 transition flex items-center gap-1 cursor-pointer"
               title="Recenter map to fit all stops"
             >
-              <RotateCcw className="w-3 h-3 text-cyan-400" />
+              <RotateCcw className="w-3 h-3 text-primary" />
               <span>Fit</span>
             </button>
           )}
@@ -376,7 +376,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-2.5 py-1 rounded-md text-xs border border-[#24324A] bg-[#131C2E] text-slate-300 hover:text-cyan-300 transition flex items-center gap-1"
+            className="px-2.5 py-1 rounded-full text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-primary transition flex items-center gap-1"
           >
             <span>Open Maps</span>
             <ExternalLink className="w-3 h-3" />
@@ -385,10 +385,10 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
       </div>
 
       {/* Map Viewport */}
-      <div className={`relative w-full ${compact ? 'h-64' : 'h-80'} bg-[#0B1120]`}>
+      <div className={`relative w-full ${compact ? 'h-64' : 'h-80'} bg-surface`}>
         {!keyChecked ? (
-          <div className="w-full h-full flex items-center justify-center gap-2 text-xs text-slate-400">
-            <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+          <div className="w-full h-full flex items-center justify-center gap-2 text-xs text-on-surface-variant">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
             <span>Initializing route map...</span>
           </div>
         ) : useGoogleMaps ? (
@@ -423,7 +423,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                   title={`Your Location: ${userLocation.label}`}
                   zIndex={120}
                 >
-                  <Pin background="#38BDF8" borderColor="#0C4A6E" glyphColor="#0B1120" scale={1.15} />
+                  <Pin background="#50BAC4" borderColor="#14919B" glyphColor="#08161E" scale={1.15} />
                 </AdvancedMarker>
               )}
 
@@ -479,7 +479,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selectedPin.title} ${destination}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-cyan-700 hover:text-cyan-900 font-semibold text-[11px] pt-1"
+                      className="inline-flex items-center gap-1 text-[#0E7490] hover:text-[#155E75] font-semibold text-[11px] pt-1"
                     >
                       <span>Directions in Google Maps</span>
                       <ExternalLink className="w-3 h-3" />
@@ -502,7 +502,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
 
       {/* Interactive Pin Focus Bar */}
       {visiblePins.length > 0 && (
-        <div className="px-3 py-2 bg-[#0F172A] border-t border-[#24324A] flex items-center gap-1.5 overflow-x-auto">
+        <div className="px-3 py-2 bg-surface-container-low border-t border-outline-variant flex items-center gap-1.5 overflow-x-auto">
           {visiblePins.slice(0, 12).map((pin) => {
             const isSelected = selectedPin?.id === pin.id;
             return (
@@ -513,10 +513,10 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                   setSelectedPin(pin);
                   onSelectPin?.(pin.id);
                 }}
-                className={`px-2.5 py-1 rounded border text-[11px] whitespace-nowrap transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full border text-[11px] whitespace-nowrap transition cursor-pointer ${
                   isSelected
-                    ? 'border-cyan-500/60 bg-cyan-500/15 text-cyan-200 font-medium'
-                    : 'border-[#24324A] bg-[#131C2E] text-slate-300 hover:text-white'
+                    ? 'border-primary/60 bg-surface-container-high text-primary font-semibold'
+                    : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 {pin.day ? `D${pin.day} · ` : pin.kind === 'gem' ? 'Gem · ' : ''}

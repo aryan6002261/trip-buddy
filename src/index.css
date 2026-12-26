@@ -1,19 +1,60 @@
 @import "tailwindcss";
 
+@theme {
+  --color-surface: #08161E;
+  --color-on-surface: #FFFFFF;
+  --color-surface-container-low: #0C1E27;
+  --color-surface-container: #122833;
+  --color-surface-container-high: #1A3542;
+  --color-on-surface-variant: #B7C9D5;
+  --color-primary: #6EE7B7;
+  --color-on-primary: #002115;
+  --color-secondary: #14919B;
+  --color-on-secondary: #1C1C1C;
+  --color-tertiary: #50BAC4;
+  --color-on-tertiary: #002022;
+  --color-outline: #384953;
+  --color-outline-variant: #21333C;
+  --color-success: #42C092;
+  --color-warning: #F59E0B;
+  --color-error: #FF5449;
+
+  --font-display: "Crimson Pro", Georgia, serif;
+  --font-headline: "Commissioner", system-ui, -apple-system, sans-serif;
+  --font-title: "Commissioner", system-ui, -apple-system, sans-serif;
+  --font-body: "Commissioner", system-ui, -apple-system, sans-serif;
+  --font-label: "Commissioner", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 8px;
+  --radius-DEFAULT: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 24px;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #0B1120;
-    color: #F1F5F9;
-    letter-spacing: 0.01em;
+    font-family: "Commissioner", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #08161E;
+    color: #FFFFFF;
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -22,23 +63,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle dark scrollbars */
+@keyframes routeDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-route-dash {
+  animation: routeDash 3.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-route-dash {
+    animation: none;
+  }
+}
+
+/* Ocean-teal subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B1120;
+  background: #08161E;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #24324A;
+  background: #21333C;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334766;
+  background: #384953;
 }
 
 /* Print / Export PDF styling */

@@ -10,49 +10,57 @@ interface MarkdownRendererProps {
 
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, className = '' }) => {
   return (
-    <div className={`markdown-body text-slate-200 ${className}`}>
+    <div className={`markdown-body text-on-surface/90 ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ ...props }) => (
-            <h1 className="text-base font-bold text-slate-50 mt-4 mb-2 pb-1.5 border-b border-[#24324A]" {...props} />
+            <h1
+              className="font-display text-lg font-semibold text-on-surface mt-4 mb-2 pb-1.5 border-b border-outline-variant"
+              {...props}
+            />
           ),
           h2: ({ ...props }) => (
-            <h2 className="text-sm font-bold text-cyan-300 mt-4 mb-1.5" {...props} />
+            <h2 className="text-sm font-semibold text-primary mt-4 mb-1.5" {...props} />
           ),
           h3: ({ ...props }) => (
-            <h3 className="text-sm font-semibold text-slate-100 mt-3 mb-1" {...props} />
+            <h3 className="text-sm font-semibold text-on-surface mt-3 mb-1" {...props} />
           ),
           p: ({ ...props }) => (
-            <p className="text-slate-300 leading-relaxed my-2 text-[13.5px]" {...props} />
+            <p className="text-on-surface-variant leading-relaxed my-2 text-[13.5px]" {...props} />
           ),
           strong: ({ ...props }) => (
-            <strong className="font-semibold text-slate-50" {...props} />
+            <strong className="font-semibold text-on-surface" {...props} />
           ),
           em: ({ ...props }) => (
-            <em className="italic text-slate-300" {...props} />
+            <em className="italic text-on-surface/90" {...props} />
           ),
           ul: ({ ...props }) => (
-            <ul className="list-disc list-outside pl-4 my-2 space-y-1 text-slate-300 text-[13.5px]" {...props} />
+            <ul
+              className="list-disc list-outside pl-4 my-2 space-y-1 text-on-surface-variant text-[13.5px]"
+              {...props}
+            />
           ),
           ol: ({ ...props }) => (
-            <ol className="list-decimal list-outside pl-4 my-2 space-y-1 text-slate-300 text-[13.5px]" {...props} />
+            <ol
+              className="list-decimal list-outside pl-4 my-2 space-y-1 text-on-surface-variant text-[13.5px]"
+              {...props}
+            />
           ),
-          li: ({ ...props }) => (
-            <li className="leading-relaxed" {...props} />
-          ),
+          li: ({ ...props }) => <li className="leading-relaxed" {...props} />,
           blockquote: ({ ...props }) => (
-            <blockquote className="pl-3 py-1 my-2 border-l border-cyan-500/60 text-slate-300 italic" {...props} />
+            <blockquote
+              className="pl-3 py-1 my-2 border-l-2 border-primary/60 text-on-surface-variant italic"
+              {...props}
+            />
           ),
-          hr: ({ ...props }) => (
-            <hr className="my-4 border-[#24324A]" {...props} />
-          ),
+          hr: ({ ...props }) => <hr className="my-4 border-outline-variant" {...props} />,
           a: ({ href, children, ...props }) => (
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 transition inline-flex items-center gap-1"
+              className="text-primary hover:text-tertiary underline underline-offset-2 transition inline-flex items-center gap-1"
               {...props}
             >
               <span>{children}</span>
@@ -60,33 +68,37 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, cla
             </a>
           ),
           table: ({ ...props }) => (
-            <div className="overflow-x-auto my-3 border border-[#24324A] rounded-lg bg-[#0F172A]">
-              <table className="min-w-full divide-y divide-[#24324A] text-left text-xs" {...props} />
+            <div className="overflow-x-auto my-3 border border-outline-variant rounded-[12px] bg-surface-container-low">
+              <table className="min-w-full divide-y divide-outline-variant text-left text-xs" {...props} />
             </div>
           ),
           thead: ({ ...props }) => (
-            <thead className="bg-[#131C2E] text-slate-300 font-semibold" {...props} />
+            <thead className="bg-surface-container text-on-surface font-semibold" {...props} />
           ),
           tbody: ({ ...props }) => (
-            <tbody className="divide-y divide-[#1E2B42] text-slate-300" {...props} />
+            <tbody className="divide-y divide-outline-variant text-on-surface-variant" {...props} />
           ),
           th: ({ ...props }) => (
-            <th className="px-3 py-2 font-semibold text-slate-200" {...props} />
+            <th className="px-3 py-2 font-semibold text-on-surface" {...props} />
           ),
           td: ({ ...props }) => (
-            <td className="px-3 py-2 align-top text-slate-300" {...props} />
+            <td className="px-3 py-2 align-top text-on-surface-variant" {...props} />
           ),
           code: ({ className: codeClass, children, ...props }: any) => {
-            const isBlock = Boolean(codeClass) || (typeof children === 'string' && children.includes('\n'));
+            const isBlock =
+              Boolean(codeClass) || (typeof children === 'string' && children.includes('\n'));
             if (isBlock) {
               return (
-                <pre className="p-3 rounded-lg bg-[#0B1120] border border-[#24324A] text-slate-300 font-mono text-xs overflow-x-auto my-2">
+                <pre className="p-3 rounded-[12px] bg-surface border border-outline-variant text-on-surface-variant font-mono text-xs overflow-x-auto my-2">
                   <code {...props}>{children}</code>
                 </pre>
               );
             }
             return (
-              <code className="px-1 py-0.5 rounded bg-[#192438] text-cyan-300 font-mono text-xs" {...props}>
+              <code
+                className="px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-mono text-xs"
+                {...props}
+              >
                 {children}
               </code>
             );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   Navigation,
   CloudRain,
@@ -120,14 +120,14 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
   return (
     <div className="space-y-5">
       {/* Live Area News & Trusted Sources Feed (Tavily News) */}
-      <div className="rounded-lg bg-[#131C2E] border border-[#24324A] p-4 space-y-3.5">
+      <div className="rounded-[20px] bg-surface-container border border-outline-variant p-4 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <Newspaper className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
+              <Newspaper className="w-4 h-4 text-primary" />
               <span>Live Area News & Trusted Advisories</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-surface-variant mt-0.5">
               Real-time transit disruptions, local events, closures, and breaking area updates pulled via Tavily from trusted publications.
             </p>
           </div>
@@ -135,7 +135,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
             type="button"
             disabled={isBusy || !newsTarget}
             onClick={() => onFetchAreaNews(newsTarget)}
-            className="px-3.5 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-[#0B1120] font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-1.5 rounded-[12px] bg-primary hover:bg-tertiary disabled:opacity-50 text-on-primary font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
           >
             {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             <span>Refresh Live News</span>
@@ -143,7 +143,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
         </div>
 
         {!trip.areaNews ? (
-          <div className="p-4 rounded-md bg-[#0F172A] border border-[#24324A] text-xs text-slate-400 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-[12px] bg-surface-container-low border border-outline-variant text-xs text-on-surface-variant flex flex-wrap items-center justify-between gap-3">
             <span>
               {newsTarget
                 ? `Load live breaking news, transit notices, and local events happening right now in ${newsTarget}.`
@@ -154,7 +154,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 type="button"
                 disabled={isBusy}
                 onClick={() => onFetchAreaNews(newsTarget)}
-                className="text-cyan-400 hover:text-cyan-300 font-medium cursor-pointer"
+                className="text-primary hover:text-primary font-medium cursor-pointer"
               >
                 Fetch Trusted Updates
               </button>
@@ -162,16 +162,16 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="p-3 rounded-md bg-[#0F172A] border border-[#24324A] text-xs text-slate-200 leading-relaxed flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3 rounded-[12px] bg-surface-container-low border border-outline-variant text-xs text-on-surface leading-relaxed flex flex-wrap items-center justify-between gap-2">
               <span>{trip.areaNews.summary}</span>
-              <span className="text-[10px] font-mono text-slate-500">
+              <span className="text-[10px] font-mono text-on-surface0">
                 {trip.areaNews.locationName} · Checked{' '}
                 {new Date(trip.areaNews.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
 
             {trip.areaNews.items.length > 0 && (
-              <div className="divide-y divide-[#1E2B42] border border-[#24324A] rounded-md bg-[#0F172A]">
+              <div className="divide-y divide-outline-variant border border-outline-variant rounded-[12px] bg-surface-container-low">
                 {trip.areaNews.items.map((item) => (
                   <div key={item.id} className="p-3.5 flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-1">
@@ -179,20 +179,20 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                         <span
                           className={`font-semibold uppercase tracking-wide ${
                             item.severity === 'alert'
-                              ? 'text-red-400'
+                              ? 'text-error'
                               : item.severity === 'watch'
-                              ? 'text-amber-300'
-                              : 'text-cyan-300'
+                              ? 'text-warning'
+                              : 'text-primary'
                           }`}
                         >
                           {item.category}
                         </span>
-                        <span className="text-slate-600">·</span>
-                        <span className="font-mono text-slate-400">{item.sourceName}</span>
+                        <span className="text-outline">·</span>
+                        <span className="font-mono text-on-surface-variant">{item.sourceName}</span>
                         {item.publishedDate && (
                           <>
-                            <span className="text-slate-600">·</span>
-                            <span className="font-mono text-slate-500">{item.publishedDate.slice(0, 10)}</span>
+                            <span className="text-outline">·</span>
+                            <span className="font-mono text-on-surface0">{item.publishedDate.slice(0, 10)}</span>
                           </>
                         )}
                       </div>
@@ -202,18 +202,18 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm font-semibold text-slate-100 hover:text-cyan-300 transition inline-flex items-center gap-1.5"
+                          className="text-sm font-semibold text-on-surface hover:text-primary transition inline-flex items-center gap-1.5"
                         >
                           <span>{item.title}</span>
                           <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
                         </a>
                       ) : (
-                        <div className="text-sm font-semibold text-slate-100">{item.title}</div>
+                        <div className="text-sm font-semibold text-on-surface">{item.title}</div>
                       )}
 
-                      <p className="text-xs text-slate-300 leading-relaxed">{item.impactSummary}</p>
+                      <p className="text-xs text-on-surface-variant leading-relaxed">{item.impactSummary}</p>
                       {item.actionableAdvice && (
-                        <p className="text-[11px] text-cyan-300/90">
+                        <p className="text-[11px] text-primary/90">
                           Traveler move: {item.actionableAdvice}
                         </p>
                       )}
@@ -223,7 +223,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                       type="button"
                       disabled={isBusy}
                       onClick={() => onReactToNewsItem(item)}
-                      className="px-2.5 py-1.5 rounded-md border border-[#24324A] hover:border-cyan-500/50 bg-[#131C2E] text-[11px] text-slate-200 hover:text-cyan-300 transition flex items-center gap-1 shrink-0 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-[12px] border border-outline-variant hover:border-primary/60 bg-surface-container text-[11px] text-on-surface hover:text-primary transition flex items-center gap-1 shrink-0 cursor-pointer"
                       title="Ask AI strategist to adjust your itinerary around this news item"
                     >
                       <span>Adjust Plan</span>
@@ -238,14 +238,14 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
       </div>
 
       {/* Live Location & Right-Now Companion */}
-      <div className="rounded-lg bg-[#131C2E] border border-[#24324A] p-4 space-y-3.5">
+      <div className="rounded-[20px] bg-surface-container border border-outline-variant p-4 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <Navigation className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
+              <Navigation className="w-4 h-4 text-primary" />
               <span>Live Trip Companion</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-surface-variant mt-0.5">
               Real-time nearby suggestions calibrated to your current area, remaining time, budget, and live weather.
             </p>
           </div>
@@ -253,18 +253,18 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
             type="button"
             onClick={handleUseGps}
             disabled={geoLoading || isBusy}
-            className="px-3 py-1.5 rounded-md bg-[#0F172A] hover:bg-[#192438] border border-[#24324A] hover:border-cyan-500/50 text-xs text-slate-200 flex items-center gap-1.5 transition cursor-pointer"
+            className="px-3 py-1.5 rounded-[12px] bg-surface-container-low hover:bg-surface-container-high border border-outline-variant hover:border-primary/60 text-xs text-on-surface flex items-center gap-1.5 transition cursor-pointer"
           >
-            {geoLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" /> : <Crosshair className="w-3.5 h-3.5 text-cyan-400" />}
+            {geoLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> : <Crosshair className="w-3.5 h-3.5 text-primary" />}
             <span>Use My GPS</span>
           </button>
         </div>
 
-        {geoError && <p className="text-xs text-amber-300">{geoError}</p>}
+        {geoError && <p className="text-xs text-warning">{geoError}</p>}
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5">
-            <label className="block text-[11px] text-slate-400 mb-1">Current neighborhood or city</label>
+            <label className="block text-[11px] text-on-surface-variant mb-1">Current neighborhood or city</label>
             <input
               type="text"
               value={locationInput}
@@ -277,12 +277,12 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 });
               }}
               placeholder={trip.destination || 'e.g. Shibuya, Tokyo or Alfama, Lisbon'}
-              className="w-full px-3 py-2 rounded-md bg-[#0F172A] border border-[#24324A] focus:border-cyan-500/60 focus:outline-none text-xs text-slate-100 placeholder:text-slate-500"
+              className="w-full px-3 py-2 rounded-[12px] bg-surface-container-low border border-outline-variant focus:border-primary focus:outline-none text-xs text-on-surface placeholder:text-on-surface0"
             />
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-[11px] text-slate-400 mb-1">Time free right now</label>
+            <label className="block text-[11px] text-on-surface-variant mb-1">Time free right now</label>
             <select
               value={remainingHours}
               onChange={(e) => {
@@ -290,7 +290,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 setRemainingHours(hrs);
                 onUpdateLiveLocation({ ...trip.liveLocation, remainingHours: hrs });
               }}
-              className="w-full px-2.5 py-2 rounded-md bg-[#0F172A] border border-[#24324A] focus:border-cyan-500/60 focus:outline-none text-xs text-slate-100 font-mono tabular-nums"
+              className="w-full px-2.5 py-2 rounded-[12px] bg-surface-container-low border border-outline-variant focus:border-primary focus:outline-none text-xs text-on-surface font-mono tabular-nums"
             >
               <option value={1}>1 hour</option>
               <option value={2}>2 hours</option>
@@ -301,19 +301,19 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-[11px] text-slate-400 mb-1">Current mood or need</label>
+            <label className="block text-[11px] text-on-surface-variant mb-1">Current mood or need</label>
             <input
               type="text"
               value={mood}
               onChange={(e) => setMood(e.target.value)}
               placeholder="e.g. quiet coffee, quick lunch, indoor walk"
-              className="w-full px-3 py-2 rounded-md bg-[#0F172A] border border-[#24324A] focus:border-cyan-500/60 focus:outline-none text-xs text-slate-100 placeholder:text-slate-500"
+              className="w-full px-3 py-2 rounded-[12px] bg-surface-container-low border border-outline-variant focus:border-primary focus:outline-none text-xs text-on-surface placeholder:text-on-surface0"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-on-surface-variant">
             {trip.localFriendMode ? 'Local Friend Mode ON — prioritizing underrated neighborhood spots' : 'Tip: Toggle Local Friend Mode in the top toolbar for non-touristy picks'}
           </span>
           <button
@@ -328,7 +328,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 mood,
               })
             }
-            className="px-4 py-2 rounded-md bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-[#0B1120] font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-[12px] bg-primary hover:bg-tertiary disabled:opacity-50 text-on-primary font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer"
           >
             {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Navigation className="w-3.5 h-3.5" />}
             <span>Find Right-Now Suggestions</span>
@@ -336,16 +336,16 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
         </div>
 
         {trip.liveSuggestions.length > 0 && (
-          <div className="pt-3 border-t border-[#24324A] space-y-2.5">
+          <div className="pt-3 border-t border-outline-variant space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200">Immediate Nearby Moves</span>
+              <span className="font-semibold text-on-surface">Immediate Nearby Moves</span>
               {trip.days.length > 0 && (
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
                   <span>Add to:</span>
                   <select
                     value={targetDayForInsert}
                     onChange={(e) => setTargetDayForInsert(Number(e.target.value))}
-                    className="px-2 py-0.5 rounded bg-[#0F172A] border border-[#24324A] text-slate-200 font-mono"
+                    className="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-mono"
                   >
                     {trip.days.map((d) => (
                       <option key={d.day} value={d.day}>Day {d.day}</option>
@@ -355,12 +355,12 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
               )}
             </div>
 
-            <div className="divide-y divide-[#1E2B42] border border-[#24324A] rounded-md bg-[#0F172A]">
+            <div className="divide-y divide-outline-variant border border-outline-variant rounded-[12px] bg-surface-container-low">
               {trip.liveSuggestions.map((item) => (
                 <div key={item.id} className="p-3 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-slate-100">{item.title}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5 font-mono tabular-nums">
+                    <div className="text-sm font-semibold text-on-surface">{item.title}</div>
+                    <div className="text-[11px] text-on-surface-variant mt-0.5 font-mono tabular-nums">
                       {[
                         item.neighborhood,
                         item.indoorOutdoor,
@@ -372,16 +372,16 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                         .filter(Boolean)
                         .join(' · ')}
                     </div>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">{item.whyNow}</p>
+                    <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">{item.whyNow}</p>
                     {item.localTip && (
-                      <p className="text-[11px] text-cyan-300/90 mt-1">Insider move: {item.localTip}</p>
+                      <p className="text-[11px] text-primary/90 mt-1">Insider move: {item.localTip}</p>
                     )}
                   </div>
 
                   <button
                     type="button"
                     onClick={() => onAddLiveSuggestionToDay(item, targetDayForInsert)}
-                    className="px-2.5 py-1.5 rounded-md border border-[#24324A] hover:border-cyan-500/50 bg-[#131C2E] text-xs text-slate-200 hover:text-cyan-300 transition flex items-center gap-1 shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-[12px] border border-outline-variant hover:border-primary/60 bg-surface-container text-xs text-on-surface hover:text-primary transition flex items-center gap-1 shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Add</span>
@@ -394,14 +394,14 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
       </div>
 
       {/* Smart Weather-Adaptive Itinerary */}
-      <div className="rounded-lg bg-[#131C2E] border border-[#24324A] p-4 space-y-3.5">
+      <div className="rounded-[20px] bg-surface-container border border-outline-variant p-4 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <CloudRain className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
+              <CloudRain className="w-4 h-4 text-primary" />
               <span>Smart Weather-Adaptive Itinerary</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-surface-variant mt-0.5">
               Live global Open-Meteo conditions with one-click indoor/outdoor schedule rearrangement.
             </p>
           </div>
@@ -417,7 +417,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                   [trip.destination, trip.country].filter(Boolean).join(', ') || locationInput.trim()
                 )
               }
-              className="px-3 py-1.5 rounded-md bg-[#0F172A] hover:bg-[#192438] border border-[#24324A] text-xs text-slate-200 transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              className="px-3 py-1.5 rounded-[12px] bg-surface-container-low hover:bg-surface-container-high border border-outline-variant text-xs text-on-surface transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isBusy ? 'animate-spin' : ''}`} />
               <span>Refresh Forecast</span>
@@ -428,7 +428,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 type="button"
                 disabled={isBusy}
                 onClick={onAdaptWeather}
-                className="px-3 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-medium transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-3 py-1.5 rounded-[12px] bg-warning/15 hover:bg-warning/25 border border-warning/45 text-warning text-xs font-medium transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <CloudRain className="w-3.5 h-3.5" />
                 <span>Adapt Plan for Weather</span>
@@ -438,7 +438,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
         </div>
 
         {!trip.weather ? (
-          <div className="p-4 rounded-md bg-[#0F172A] border border-[#24324A] text-xs text-slate-400 flex items-center justify-between gap-3">
+          <div className="p-4 rounded-[12px] bg-surface-container-low border border-outline-variant text-xs text-on-surface-variant flex items-center justify-between gap-3">
             <span>No live weather loaded yet for {trip.destination || 'your destination'}.</span>
             <button
               type="button"
@@ -450,23 +450,23 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                   [trip.destination, trip.country].filter(Boolean).join(', ') || locationInput.trim()
                 )
               }
-              className="text-cyan-400 hover:text-cyan-300 font-medium cursor-pointer"
+              className="text-primary hover:text-primary font-medium cursor-pointer"
             >
               Load Live Forecast
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="p-3 rounded-md bg-[#0F172A] border border-[#24324A] flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3 rounded-[12px] bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="text-2xl font-bold font-mono tabular-nums text-slate-50">
+                <div className="text-2xl font-bold font-mono tabular-nums text-on-surface">
                   {trip.weather.currentTemp}°C
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-100">
+                  <div className="text-xs font-semibold text-on-surface">
                     {trip.weather.locationName} · {trip.weather.currentCondition}
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono tabular-nums flex items-center gap-2 mt-0.5">
+                  <div className="text-[11px] text-on-surface-variant font-mono tabular-nums flex items-center gap-2 mt-0.5">
                     <span className="inline-flex items-center gap-1">
                       <Wind className="w-3 h-3" /> {trip.weather.currentWindKmh} km/h
                     </span>
@@ -481,7 +481,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
               </div>
 
               {trip.weather.isRaining && (
-                <div className="text-xs text-amber-300 flex items-center gap-1.5 font-medium">
+                <div className="text-xs text-warning flex items-center gap-1.5 font-medium">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>Rain active now — favor indoor venues</span>
                 </div>
@@ -495,29 +495,29 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 return (
                   <div
                     key={d.date}
-                    className={`p-2.5 rounded-md border text-xs ${
+                    className={`p-2.5 rounded-[12px] border text-xs ${
                       isAlert
-                        ? 'bg-amber-950/25 border-amber-500/40'
+                        ? 'bg-warning/10 border-warning/45'
                         : isCaution
-                        ? 'bg-[#0F172A] border-amber-500/25'
-                        : 'bg-[#0F172A] border-[#24324A]'
+                        ? 'bg-surface-container-low border-warning/30'
+                        : 'bg-surface-container-low border-outline-variant'
                     }`}
                   >
-                    <div className="text-[10px] font-mono text-slate-400">
+                    <div className="text-[10px] font-mono text-on-surface-variant">
                       {idx === 0 ? 'Today' : d.date.slice(5)}
                     </div>
-                    <div className="mt-1 flex items-center gap-1 text-slate-100 font-mono font-semibold tabular-nums">
+                    <div className="mt-1 flex items-center gap-1 text-on-surface font-mono font-semibold tabular-nums">
                       {isAlert || isCaution ? (
-                        <CloudRain className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <CloudRain className="w-3.5 h-3.5 text-warning shrink-0" />
                       ) : (
-                        <Sun className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                        <Sun className="w-3.5 h-3.5 text-primary shrink-0" />
                       )}
                       <span>{d.tempMax}°/{d.tempMin}°</span>
                     </div>
-                    <div className="text-[11px] text-slate-300 truncate mt-1" title={d.condition}>
+                    <div className="text-[11px] text-on-surface-variant truncate mt-1" title={d.condition}>
                       {d.condition}
                     </div>
-                    <div className="text-[10px] font-mono tabular-nums text-slate-500 mt-0.5">
+                    <div className="text-[10px] font-mono tabular-nums text-on-surface0 mt-0.5">
                       {d.precipitationProb}% rain
                     </div>
                   </div>
@@ -529,14 +529,14 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
       </div>
 
       {/* Instant Plan B Generator */}
-      <div className="rounded-lg bg-[#131C2E] border border-[#24324A] p-4 space-y-3.5">
+      <div className="rounded-[20px] bg-surface-container border border-outline-variant p-4 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-              <ArrowRightLeft className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
+              <ArrowRightLeft className="w-4 h-4 text-primary" />
               <span>Plan B Generator</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-on-surface-variant mt-0.5">
               Instantly replace any closed attraction, full restaurant, or cancelled stop with verified nearby alternatives.
             </p>
           </div>
@@ -544,7 +544,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
             <button
               type="button"
               onClick={onClearPlanBTarget}
-              className="text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer"
+              className="text-xs text-on-surface-variant hover:text-on-surface underline cursor-pointer"
             >
               Clear target stop
             </button>
@@ -552,12 +552,12 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
         </div>
 
         {planBTarget && (
-          <div className="p-3 rounded-md bg-[#0F172A] border border-amber-500/40 text-xs">
-            <div className="text-amber-300 font-medium">
+          <div className="p-3 rounded-[12px] bg-surface-container-low border border-warning/45 text-xs">
+            <div className="text-warning font-medium">
               Replacing Day {planBTarget.day} · {planBTarget.timeWindow}
             </div>
-            <div className="text-sm font-semibold text-slate-100 mt-0.5">{planBTarget.title}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
+            <div className="text-sm font-semibold text-on-surface mt-0.5">{planBTarget.title}</div>
+            <div className="text-[11px] text-on-surface-variant mt-0.5">
               {[planBTarget.neighborhood, planBTarget.category, planBTarget.indoorOutdoor]
                 .filter(Boolean)
                 .join(' · ')}
@@ -571,28 +571,28 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
             value={planBReason}
             onChange={(e) => setPlanBReason(e.target.value)}
             placeholder="What happened? (e.g. Museum sold out, sudden rain, restaurant closed)"
-            className="flex-1 px-3 py-2 rounded-md bg-[#0F172A] border border-[#24324A] focus:border-cyan-500/60 focus:outline-none text-xs text-slate-100 placeholder:text-slate-500"
+            className="flex-1 px-3 py-2 rounded-[12px] bg-surface-container-low border border-outline-variant focus:border-primary focus:outline-none text-xs text-on-surface placeholder:text-on-surface0"
           />
           <button
             type="button"
             disabled={isBusy || (!trip.destination && !locationInput.trim())}
             onClick={() => onRunPlanB(planBReason, planBTarget)}
-            className="px-4 py-2 rounded-md bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-[#0B1120] font-semibold text-xs transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+            className="px-4 py-2 rounded-[12px] bg-primary hover:bg-tertiary disabled:opacity-50 text-on-primary font-semibold text-xs transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
           >
             {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             <span>Generate Plan B</span>
           </button>
         </div>
 
-        {planBNote && <p className="text-xs text-slate-300">{planBNote}</p>}
+        {planBNote && <p className="text-xs text-on-surface-variant">{planBNote}</p>}
 
         {planBResults.length > 0 && (
-          <div className="divide-y divide-[#1E2B42] border border-[#24324A] rounded-md bg-[#0F172A]">
+          <div className="divide-y divide-outline-variant border border-outline-variant rounded-[12px] bg-surface-container-low">
             {planBResults.map((alt) => (
               <div key={alt.id} className="p-3 flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-slate-100">{alt.title}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5 font-mono tabular-nums flex flex-wrap items-center gap-x-1.5">
+                  <div className="text-sm font-semibold text-on-surface">{alt.title}</div>
+                  <div className="text-[11px] text-on-surface-variant mt-0.5 font-mono tabular-nums flex flex-wrap items-center gap-x-1.5">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3 h-3" /> {alt.neighborhood}
                     </span>
@@ -601,8 +601,8 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                     <span>·</span>
                     <span>{formatMoney(alt.estimatedCost, trip.currency, trip.currencySymbol)}</span>
                   </div>
-                  <p className="text-xs text-slate-300 mt-1">{alt.reason}</p>
-                  <div className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-on-surface-variant mt-1">{alt.reason}</p>
+                  <div className="text-[11px] text-success mt-1 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     <span>{alt.openStatus}</span>
                   </div>
@@ -611,7 +611,7 @@ export const LiveCompanionPanel: React.FC<LiveCompanionPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onApplyPlanBSwap(alt, planBTarget, planBTarget?.day || targetDayForInsert)}
-                  className="px-3 py-1.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition shrink-0 cursor-pointer"
+                  className="px-3 py-1.5 rounded-[12px] bg-primary/15 hover:bg-primary/25 border border-primary/40 text-primary text-xs font-medium transition shrink-0 cursor-pointer"
                 >
                   {planBTarget ? 'Swap In' : 'Add to Day'}
                 </button>

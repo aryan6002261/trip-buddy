@@ -12,6 +12,7 @@ import {
   Map as MapIcon,
   AlertTriangle,
   X,
+  Home,
 } from 'lucide-react';
 import {
   AIModelDefinition,
@@ -52,6 +53,7 @@ import { GroupDecisionPanel } from './components/GroupDecisionPanel';
 import { DiscoverPanel } from './components/DiscoverPanel';
 import { PrintableTripView } from './components/PrintableTripView';
 import { TripProgressBar } from './components/TripProgressBar';
+import { LandingPage, LandingLaunchPayload } from './components/LandingPage';
 
 async function readApiJson<T = any>(res: Response): Promise<T> {
   const raw = await res.text();
@@ -164,6 +166,12 @@ export default function App() {
     return loaded[0]?.id || '';
   });
 
+  const [viewMode, setViewMode] = useState<'landing' | 'workspace'>(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#workspace') {
+      return 'workspace';
+    }
+    return 'landing';
+  });
   const [activeTab, setActiveTab] = useState<CockpitTab>('itinerary');
   const [mobilePane, setMobilePane] = useState<'chat' | 'cockpit'>('chat');
 
@@ -187,6 +195,15 @@ export default function App() {
   const [planBTarget, setPlanBTarget] = useState<ItineraryStop | null>(null);
   const [planBResults, setPlanBResults] = useState<PlanBAlternative[]>([]);
   const [planBNote, setPlanBNote] = useState<string | null>(null);
+
+  // Keep viewMode in sync with browser Back/Forward hash navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      setViewMode(window.location.hash === '#workspace' ? 'workspace' : 'landing');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // Keep activeId valid
   useEffect(() => {
@@ -234,18 +251,45 @@ export default function App() {
     [workspaces, activeId]
   );
 
-  const updateActiveTrip = useCallback(
-    (updater: (prev: TripWorkspace) => TripWorkspace) => {
+  const updateTripById = useCallback(
+    (tripId: string, updater: (prev: TripWorkspace) => TripWorkspace) => {
       setWorkspaces((prevList) =>
         prevList.map((w) =>
-          w.id === (activeTrip?.id || activeId)
+          w.id === tripId
             ? { ...updater(w), updatedAt: new Date().toISOString() }
             : w
         )
       );
     },
-    [activeTrip?.id, activeId]
+    []
   );
+
+  const updateActiveTrip = useCallback(
+    (updater: (prev: TripWorkspace) => TripWorkspace) => {
+      updateTripById(activeTrip?.id || activeId, updater);
+    },
+    [activeTrip?.id, activeId, updateTripById]
+  );
+
+  const handleOpenWorkspace = (tab: CockpitTab = 'itinerary', mode?: WorkspaceMode) => {
+    setActiveTab(tab);
+    setMobilePane('cockpit');
+    if (mode) {
+      updateActiveTrip((t) => ({ ...t, mode }));
+    }
+    setViewMode('workspace');
+    if (typeof window !== 'undefined') {
+      window.location.hash = 'workspace';
+    }
+  };
+
+  const handleReturnToLanding = () => {
+    setViewMode('landing');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const handleCreateNewTrip = () => {
     const fresh = createNewWorkspace();
@@ -289,10 +333,8 @@ export default function App() {
     updateActiveTrip((t) => ({ ...t, localFriendMode: !t.localFriendMode }));
   };
 
-  // Conversational Turn
-  const handleSendMessage = async (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || isChatLoading) return;
+  // Conversational Turn (safe against stale closures by taking explicit target trip)
+  const executeChatTurn = async (targetTrip: TripWorkspace, trimmed: string) => {
     setErrorMsg(null);
 
     const userMsg: ChatMessage = {
@@ -303,11 +345,11 @@ export default function App() {
     };
 
     const snapshotTrip: TripWorkspace = {
-      ...activeTrip,
-      messages: [...activeTrip.messages, userMsg],
+      ...targetTrip,
+      messages: [...targetTrip.messages, userMsg],
     };
 
-    updateActiveTrip((t) => ({
+    updateTripById(targetTrip.id, (t) => ({
       ...t,
       messages: [...t.messages, userMsg],
     }));
@@ -333,10 +375,10 @@ export default function App() {
         sources: turn.sources,
         appliedUpdates: turn.appliedUpdates,
         modelUsed: turn.modelUsed,
-        localFriendMode: activeTrip.localFriendMode,
+        localFriendMode: snapshotTrip.localFriendMode,
       };
 
-      updateActiveTrip((t) => {
+      updateTripById(targetTrip.id, (t) => {
         const patched = applyTripPatch(t, turn.tripPatch);
         return {
           ...patched,
@@ -344,22 +386,28 @@ export default function App() {
         };
       });
 
-      // Automatically fetch live weather & Tavily area news once a destination is newly established
-      if (turn.tripPatch?.destination && turn.tripPatch.destination !== activeTrip.destination) {
+      // Automatically fetch live weather & Tavily area news once a destination is established or missing live feeds
+      const nextDestination = turn.tripPatch?.destination || targetTrip.destination;
+      if (
+        nextDestination &&
+        (turn.tripPatch?.destination !== targetTrip.destination ||
+          !targetTrip.weather ||
+          !targetTrip.areaNews)
+      ) {
         fetch('/api/weather', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            destination: turn.tripPatch.destination,
-            country: turn.tripPatch.country,
-            lat: turn.tripPatch.lat,
-            lon: turn.tripPatch.lon,
+            destination: nextDestination,
+            country: turn.tripPatch?.country || targetTrip.country,
+            lat: turn.tripPatch?.lat ?? targetTrip.lat,
+            lon: turn.tripPatch?.lon ?? targetTrip.lon,
           }),
         })
           .then((r) => (r.ok ? r.json() : null))
           .then((weather) => {
             if (weather?.currentTemp !== undefined) {
-              updateActiveTrip((t) => ({ ...t, weather }));
+              updateTripById(targetTrip.id, (t) => ({ ...t, weather }));
             }
           })
           .catch(() => {});
@@ -368,8 +416,8 @@ export default function App() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            destination: turn.tripPatch.destination,
-            country: turn.tripPatch.country,
+            destination: nextDestination,
+            country: turn.tripPatch?.country || targetTrip.country,
             model: selectedModel,
           }),
         })
@@ -377,7 +425,7 @@ export default function App() {
           .then((data) => {
             const feed = data?.feed || (data?.items ? data : null);
             if (feed?.items) {
-              updateActiveTrip((t) => ({ ...t, areaNews: feed }));
+              updateTripById(targetTrip.id, (t) => ({ ...t, areaNews: feed }));
             }
           })
           .catch(() => {});
@@ -387,6 +435,72 @@ export default function App() {
     } finally {
       setIsChatLoading(false);
     }
+  };
+
+  const handleSendMessage = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isChatLoading) return;
+    await executeChatTurn(activeTrip, trimmed);
+  };
+
+  const handleLaunchFromWidget = (payload: LandingLaunchPayload) => {
+    const isReusableEmpty =
+      activeTrip &&
+      !activeTrip.destination &&
+      activeTrip.days.length === 0 &&
+      activeTrip.messages.length <= 1;
+
+    const baseTrip: TripWorkspace = isReusableEmpty
+      ? {
+          ...activeTrip,
+          title: payload.destination,
+          destination: payload.destination.split(',')[0].trim() || payload.destination,
+          startDate: payload.dates,
+          travelersCount: payload.travelersCount,
+          mode: payload.workspaceMode,
+          updatedAt: new Date().toISOString(),
+        }
+      : createNewWorkspace({
+          title: payload.destination,
+          destination: payload.destination.split(',')[0].trim() || payload.destination,
+          startDate: payload.dates,
+          travelersCount: payload.travelersCount,
+          mode: payload.workspaceMode,
+        });
+
+    if (isReusableEmpty) {
+      setWorkspaces((prev) => prev.map((w) => (w.id === baseTrip.id ? baseTrip : w)));
+    } else {
+      setWorkspaces((prev) => [baseTrip, ...prev]);
+    }
+
+    setActiveId(baseTrip.id);
+    setActiveTab(payload.targetTab);
+    setMobilePane('chat');
+    setPlanBTarget(null);
+    setPlanBResults([]);
+    setPlanBNote(null);
+    setErrorMsg(null);
+    setViewMode('workspace');
+    if (typeof window !== 'undefined') {
+      window.location.hash = 'workspace';
+    }
+
+    const composedPrompt = [
+      payload.prompt,
+      `Destination: ${payload.destination}.`,
+      payload.dates ? `Travel dates: ${payload.dates}.` : '',
+      `Travelers: ${payload.travelersLabel}.`,
+      payload.targetTab === 'budget'
+        ? 'Please focus on realistic budget breakdowns and cost checks.'
+        : payload.targetTab === 'live'
+        ? 'I am looking for live companion suggestions, weather readiness, and immediate local tips.'
+        : 'Please build a clear day-by-day itinerary tailored to this request.',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    void executeChatTurn(baseTrip, composedPrompt);
   };
 
   // Pace & Energy Optimizer
@@ -1028,29 +1142,57 @@ export default function App() {
     .filter(Boolean)
     .join(' · ');
 
+  const hasActivePlan = Boolean(
+    activeTrip && (activeTrip.destination || activeTrip.days.length > 0)
+  );
+  const activeModelLabel =
+    availableModels.find((m) => m.id === selectedModel)?.label || 'Gemini AI';
+
+  if (viewMode === 'landing') {
+    return (
+      <LandingPage
+        activeTrip={activeTrip}
+        savedTripsCount={workspaces.length}
+        hasActivePlan={hasActivePlan}
+        activeModelLabel={activeModelLabel}
+        onLaunchFromWidget={handleLaunchFromWidget}
+        onOpenWorkspace={handleOpenWorkspace}
+      />
+    );
+  }
+
   return (
     <>
-      <div className="no-print h-screen w-screen overflow-hidden flex flex-col bg-[#0B1120] text-slate-100">
-        {/* Strict 3-Zone Top Bar */}
-        <header className="h-14 px-4 lg:px-6 border-b border-[#24324A] bg-[#0B1120] flex items-center justify-between gap-6 shrink-0">
-          {/* Zone 1: Brand + Saved Trip Switcher */}
+      <div className="no-print h-screen w-screen overflow-hidden flex flex-col bg-surface text-on-surface">
+        {/* Ocean-Teal Top Bar */}
+        <header className="h-14 px-4 lg:px-6 border-b border-outline-variant bg-surface flex items-center justify-between gap-4 shrink-0">
+          {/* Zone 1: Brand (returns to Landing) + Saved Trip Switcher */}
           <div className="flex items-center gap-3 min-w-0 shrink-0">
-            <div className="flex items-center gap-2 whitespace-nowrap">
-              <Compass className="w-5 h-5 text-cyan-400 shrink-0" />
-              <span className="text-sm font-bold tracking-tight text-slate-50">TripBuddy</span>
-            </div>
+            <button
+              type="button"
+              onClick={handleReturnToLanding}
+              className="flex items-center gap-2.5 whitespace-nowrap group cursor-pointer"
+              title="Back to TripBuddy Home"
+            >
+              <div className="w-8 h-8 rounded-[10px] bg-surface-container border border-outline flex items-center justify-center text-primary group-hover:border-primary transition-colors">
+                <Compass className="w-4 h-4 shrink-0" />
+              </div>
+              <span className="font-headline text-sm font-semibold tracking-wide text-on-surface group-hover:text-primary transition-colors">
+                TRIPBUDDY
+              </span>
+            </button>
 
-            <span className="text-slate-600 hidden sm:inline">/</span>
+            <span className="text-outline hidden sm:inline">/</span>
 
             <div className="hidden sm:flex items-center gap-1">
               <select
                 value={activeTrip.id}
                 onChange={(e) => setActiveId(e.target.value)}
                 aria-label="Select saved trip"
-                className="max-w-[190px] bg-transparent hover:bg-[#131C2E] border border-transparent hover:border-[#24324A] rounded-md px-2 py-1 text-xs font-medium text-slate-200 focus:outline-none truncate cursor-pointer"
+                className="max-w-[190px] bg-transparent hover:bg-surface-container border border-transparent hover:border-outline-variant rounded-[10px] px-2 py-1 text-xs font-medium text-on-surface focus:outline-none truncate cursor-pointer"
               >
                 {workspaces.map((w) => (
-                  <option key={w.id} value={w.id} className="bg-[#0F172A] text-slate-100">
+                  <option key={w.id} value={w.id} className="bg-surface-container text-on-surface">
                     {w.title}
                   </option>
                 ))}
@@ -1059,7 +1201,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleDeleteCurrentTrip}
-                className="p-1 text-slate-500 hover:text-red-400 transition cursor-pointer"
+                className="p-1 text-on-surface-variant/70 hover:text-error transition cursor-pointer"
                 title="Delete or reset active trip"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1079,10 +1221,10 @@ export default function App() {
                     setActiveTab(item.id);
                     setMobilePane('cockpit');
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 border-b-2 cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 border-b-2 cursor-pointer ${
                     isActive
-                      ? 'border-cyan-400 text-cyan-300'
-                      : 'border-transparent text-slate-400 hover:text-slate-100'
+                      ? 'border-primary text-primary'
+                      : 'border-transparent text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
                   {item.icon}
@@ -1092,12 +1234,21 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Single Primary CTA */}
-          <div className="shrink-0">
+          {/* Zone 3: Home & Primary CTA */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleReturnToLanding}
+              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container border border-outline-variant hover:border-primary/60 text-on-surface-variant hover:text-primary transition cursor-pointer"
+              title="Back to Home"
+              aria-label="Back to Home"
+            >
+              <Home className="w-3.5 h-3.5" />
+            </button>
             <button
               type="button"
               onClick={handleCreateNewTrip}
-              className="px-3.5 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-[#0B1120] font-semibold text-xs whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 rounded-full bg-primary hover:bg-tertiary text-on-primary font-semibold text-xs whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Trip</span>
@@ -1106,17 +1257,16 @@ export default function App() {
         </header>
 
         {/* Workspace Mode & Control Strip */}
-        <div className="px-4 lg:px-6 py-2 border-b border-[#24324A] bg-[#0F172A] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          {/* Planning vs Live Trip Mode Segmented Switch */}
+        <div className="px-4 lg:px-6 py-2 border-b border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="inline-flex border border-[#24324A] rounded-md overflow-hidden text-xs">
+            <div className="inline-flex border border-outline-variant rounded-full overflow-hidden text-xs bg-surface">
               <button
                 type="button"
                 onClick={() => handleModeChange('planning')}
-                className={`px-3 py-1 font-medium transition whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1 font-semibold transition whitespace-nowrap cursor-pointer ${
                   activeTrip.mode === 'planning'
-                    ? 'bg-cyan-500/20 text-cyan-200'
-                    : 'bg-[#0B1120] text-slate-400 hover:text-slate-200'
+                    ? 'bg-surface-container-high text-primary'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 Planning Mode
@@ -1124,30 +1274,29 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleModeChange('live')}
-                className={`px-3 py-1 border-l border-[#24324A] font-medium transition whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1 border-l border-outline-variant font-semibold transition whitespace-nowrap cursor-pointer ${
                   activeTrip.mode === 'live'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-[#0B1120] text-slate-400 hover:text-slate-200'
+                    ? 'bg-success/20 text-success'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 Live Trip Mode
               </button>
             </div>
 
-            <span className="text-xs text-slate-400 font-mono tabular-nums hidden xl:inline truncate max-w-[420px]">
+            <span className="text-xs text-on-surface-variant font-mono tabular-nums hidden xl:inline truncate max-w-[420px]">
               {tripSummaryLine}
             </span>
           </div>
 
-          {/* Right Controls: AI Local Friend, Model Selector, Export PDF */}
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={handleToggleLocalFriend}
-              className={`px-2.5 py-1 rounded-md border text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1 rounded-full border text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTrip.localFriendMode
-                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                  : 'border-[#24324A] bg-[#0B1120] text-slate-400 hover:text-slate-200'
+                  ? 'border-warning/55 bg-warning/15 text-warning'
+                  : 'border-outline-variant bg-surface text-on-surface-variant hover:text-on-surface'
               }`}
               title="Switch AI tone & search into Local Resident mode"
             >
@@ -1159,10 +1308,10 @@ export default function App() {
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value as AIProviderId)}
               aria-label="Select AI Model"
-              className="px-2.5 py-1 rounded-md border border-[#24324A] bg-[#0B1120] text-xs text-slate-200 font-mono focus:border-cyan-500/60 focus:outline-none cursor-pointer"
+              className="px-3 py-1 rounded-full border border-outline-variant bg-surface text-xs text-on-surface font-mono focus:border-primary focus:outline-none cursor-pointer"
             >
               {availableModels.map((m) => (
-                <option key={m.id} value={m.id} className="bg-[#0F172A]">
+                <option key={m.id} value={m.id} className="bg-surface-container">
                   {m.label}
                 </option>
               ))}
@@ -1171,7 +1320,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-2.5 py-1 rounded-md border border-[#24324A] bg-[#0B1120] hover:border-slate-500 text-xs text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="px-3 py-1 rounded-full border border-outline-variant bg-surface hover:border-primary/60 text-xs font-semibold text-on-surface-variant hover:text-primary transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               title="Export trip plan as PDF"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -1181,13 +1330,13 @@ export default function App() {
         </div>
 
         {/* Mobile Tab Switcher */}
-        <div className="md:hidden px-3 py-2 border-b border-[#24324A] bg-[#0B1120] flex items-center justify-between gap-2 shrink-0">
-          <div className="inline-flex border border-[#24324A] rounded-md overflow-hidden text-xs">
+        <div className="md:hidden px-3 py-2 border-b border-outline-variant bg-surface flex items-center justify-between gap-2 shrink-0">
+          <div className="inline-flex border border-outline-variant rounded-full overflow-hidden text-xs bg-surface-container-low">
             <button
               type="button"
               onClick={() => setMobilePane('chat')}
-              className={`px-3 py-1 font-medium ${
-                mobilePane === 'chat' ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400'
+              className={`px-3 py-1 font-semibold ${
+                mobilePane === 'chat' ? 'bg-surface-container-high text-primary' : 'text-on-surface-variant'
               }`}
             >
               AI Chat
@@ -1195,8 +1344,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobilePane('cockpit')}
-              className={`px-3 py-1 border-l border-[#24324A] font-medium ${
-                mobilePane === 'cockpit' ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400'
+              className={`px-3 py-1 border-l border-outline-variant font-semibold ${
+                mobilePane === 'cockpit' ? 'bg-surface-container-high text-primary' : 'text-on-surface-variant'
               }`}
             >
               Cockpit
@@ -1209,7 +1358,7 @@ export default function App() {
               setActiveTab(e.target.value as CockpitTab);
               setMobilePane('cockpit');
             }}
-            className="px-2.5 py-1 rounded-md bg-[#131C2E] border border-[#24324A] text-xs text-slate-200"
+            className="px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-xs text-on-surface"
           >
             {navItems.map((n) => (
               <option key={n.id} value={n.id}>
@@ -1240,15 +1389,15 @@ export default function App() {
 
           {/* Right Pane: Interactive Travel Cockpit */}
           <section
-            className={`md:col-span-7 h-full min-h-0 overflow-y-auto bg-[#0B1120] p-4 lg:p-5 ${
+            className={`md:col-span-7 h-full min-h-0 overflow-y-auto bg-surface p-4 lg:p-5 ${
               mobilePane === 'cockpit' ? 'block' : 'hidden md:block'
             }`}
           >
             <div className="max-w-4xl mx-auto">
               {errorMsg && (
-                <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-red-950/60 border border-red-800/70 text-xs text-red-200 flex items-center justify-between gap-3">
+                <div className="mb-4 px-3.5 py-2.5 rounded-[12px] bg-error/10 border border-error/45 text-xs text-red-200 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
-                    <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-error shrink-0" />
                     <span className="break-words">{errorMsg}</span>
                   </div>
                   <button

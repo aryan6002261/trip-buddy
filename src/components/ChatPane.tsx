@@ -55,21 +55,21 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
   const lastAssistantMsg = [...messages].reverse().find((m) => m.role === 'assistant');
 
   return (
-    <section className="flex flex-col h-full bg-[#0F172A] border-r border-[#24324A] min-h-0">
+    <section className="flex flex-col h-full bg-surface-container-low border-r border-outline-variant min-h-0">
       {/* Sub-header */}
-      <div className="px-4 py-3 border-b border-[#24324A] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-4 py-3 border-b border-outline-variant flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-on-surface flex items-center gap-2">
             {mode === 'live' ? (
-              <Navigation className="w-4 h-4 text-cyan-400 shrink-0" />
+              <Navigation className="w-4 h-4 text-primary shrink-0" />
             ) : (
-              <Compass className="w-4 h-4 text-cyan-400 shrink-0" />
+              <Compass className="w-4 h-4 text-primary shrink-0" />
             )}
             <span className="truncate">
               {mode === 'live' ? 'Live Trip Co-Pilot' : 'Travel Strategist'}
             </span>
           </h2>
-          <p className="text-xs text-slate-400 truncate mt-0.5">
+          <p className="text-xs text-on-surface-variant truncate mt-0.5">
             {localFriendMode
               ? 'Local Friend voice active · prioritizing non-touristy neighborhood tips'
               : mode === 'live'
@@ -87,22 +87,22 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
 
           return (
             <div key={msg.id || idx} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-              <div className="flex items-center gap-2 mb-1 text-[11px] text-slate-500">
-                <span className="font-medium text-slate-400">
+              <div className="flex items-center gap-2 mb-1 text-[11px] text-on-surface-variant/75">
+                <span className="font-medium text-on-surface-variant">
                   {isUser ? 'You' : msg.localFriendMode ? 'TripBuddy · Local Friend' : 'TripBuddy'}
                 </span>
                 {msg.modelUsed && !isUser && (
-                  <span className="font-mono text-[10px] text-slate-500">
+                  <span className="font-mono text-[10px] text-on-surface-variant/65">
                     · {msg.modelUsed.replace(/^openrouter\//, '')}
                   </span>
                 )}
               </div>
 
               <div
-                className={`max-w-[94%] rounded-lg px-3.5 py-2.5 text-sm ${
+                className={`max-w-[94%] rounded-[16px] px-3.5 py-2.5 text-sm ${
                   isUser
-                    ? 'bg-[#192438] border border-cyan-500/30 text-slate-100'
-                    : 'bg-[#131C2E] border border-[#24324A] text-slate-200 w-full'
+                    ? 'bg-surface-container-high border border-primary/35 text-on-surface'
+                    : 'bg-surface-container border border-outline-variant text-on-surface/95 w-full'
                 }`}
               >
                 {isUser ? (
@@ -111,14 +111,13 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                   <MarkdownRenderer content={msg.content} />
                 )}
 
-                {/* Applied Workspace Updates (unboxed typographic ledger) */}
                 {!isUser && msg.appliedUpdates && msg.appliedUpdates.length > 0 && (
-                  <div className="mt-3 pt-2.5 border-t border-[#24324A] space-y-1">
-                    <div className="text-[11px] font-medium text-cyan-400 flex items-center gap-1.5">
+                  <div className="mt-3 pt-2.5 border-t border-outline-variant space-y-1">
+                    <div className="text-[11px] font-semibold text-primary flex items-center gap-1.5">
                       <Sparkles className="w-3 h-3" />
                       <span>Updated in cockpit</span>
                     </div>
-                    <ul className="text-xs text-slate-400 space-y-0.5 pl-4 list-disc">
+                    <ul className="text-xs text-on-surface-variant space-y-0.5 pl-4 list-disc">
                       {msg.appliedUpdates.map((u, i) => (
                         <li key={i}>{u}</li>
                       ))}
@@ -126,10 +125,11 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                   </div>
                 )}
 
-                {/* Verifiable Sources */}
                 {!isUser && msg.sources && msg.sources.length > 0 && (
-                  <div className="mt-2.5 pt-2 border-t border-[#1E2B42]">
-                    <div className="text-[11px] text-slate-500 mb-1">Live sources checked</div>
+                  <div className="mt-2.5 pt-2 border-t border-outline-variant/70">
+                    <div className="text-[11px] text-on-surface-variant/70 mb-1">
+                      Live sources checked
+                    </div>
                     <div className="flex flex-wrap gap-x-3 gap-y-1">
                       {msg.sources.slice(0, 5).map((src, sIdx) => (
                         <a
@@ -137,7 +137,7 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                           href={src.uri}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[11px] text-slate-400 hover:text-cyan-300 inline-flex items-center gap-1 transition max-w-[200px] truncate"
+                          className="text-[11px] text-on-surface-variant hover:text-primary inline-flex items-center gap-1 transition max-w-[200px] truncate"
                         >
                           <span className="truncate">{src.title}</span>
                           <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -148,7 +148,6 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                 )}
               </div>
 
-              {/* Interactive Quick-Reply Buttons on latest assistant message */}
               {isLatestAssistant && msg.quickReplies && msg.quickReplies.length > 0 && !isLoading && (
                 <div className="mt-2.5 flex flex-wrap gap-1.5 w-full">
                   {msg.quickReplies.map((qr, qIdx) => (
@@ -156,7 +155,7 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                       key={qIdx}
                       type="button"
                       onClick={() => onSendMessage(qr)}
-                      className="text-left text-xs px-3 py-1.5 rounded-md bg-[#131C2E] hover:bg-[#192438] border border-[#24324A] hover:border-cyan-500/50 text-slate-300 hover:text-cyan-200 transition cursor-pointer"
+                      className="text-left text-xs px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline-variant hover:border-primary/50 text-on-surface-variant hover:text-primary transition cursor-pointer"
                     >
                       {qr}
                     </button>
@@ -168,17 +167,21 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
         })}
 
         {isLoading && (
-          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#131C2E] border border-[#24324A] text-xs text-slate-400">
-            <Loader2 className="w-4 h-4 text-cyan-400 animate-spin shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 p-3 rounded-[16px] bg-surface-container border border-outline-variant text-xs text-on-surface-variant">
+            <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0 mt-0.5" />
             <div>
-              <div className="text-slate-200 font-medium">Researching live data & updating your plan</div>
-              <div className="text-slate-500 mt-0.5">Checking recent prices, local routes, and verified coordinates...</div>
+              <div className="text-on-surface font-semibold">
+                Researching live data &amp; updating your plan
+              </div>
+              <div className="text-on-surface-variant/75 mt-0.5">
+                Checking recent prices, local routes, and verified coordinates...
+              </div>
             </div>
           </div>
         )}
 
         {error && (
-          <div className="p-3 rounded-lg bg-red-950/40 border border-red-500/40 text-xs text-red-200 flex items-start justify-between gap-3">
+          <div className="p-3 rounded-[12px] bg-error/10 border border-error/40 text-xs text-red-200 flex items-start justify-between gap-3">
             <span>{error}</span>
             <button
               type="button"
@@ -196,9 +199,9 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
       {/* Message Input Composer */}
       <form
         onSubmit={handleSubmit}
-        className="p-3 border-t border-[#24324A] bg-[#0B1120] shrink-0"
+        className="p-3 border-t border-outline-variant bg-surface shrink-0"
       >
-        <div className="flex items-end gap-2 bg-[#131C2E] border border-[#24324A] focus-within:border-cyan-500/60 rounded-lg p-2 transition">
+        <div className="flex items-end gap-2 bg-surface-container border border-outline focus-within:border-primary rounded-[16px] p-2 transition">
           <textarea
             ref={textareaRef}
             rows={2}
@@ -211,14 +214,18 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                 ? 'Ask for nearby open spots, a sudden Plan B, or transit advice...'
                 : 'Tell me where, budget, vibe — or ask to change any stop or add a custom section...'
             }
-            className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-500 resize-none focus:outline-none px-1 py-0.5 leading-snug"
+            className="flex-1 bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant/60 resize-none focus:outline-none px-1.5 py-0.5 leading-snug"
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="h-9 px-3.5 rounded-md bg-cyan-500 hover:bg-cyan-400 disabled:bg-[#192438] disabled:text-slate-500 text-[#0B1120] font-semibold text-xs flex items-center gap-1.5 transition shrink-0 cursor-pointer"
+            className="h-9 px-3.5 rounded-[12px] bg-primary hover:bg-tertiary disabled:bg-surface-container-high disabled:text-on-surface-variant/50 text-on-primary font-semibold text-xs flex items-center gap-1.5 transition shrink-0 cursor-pointer"
           >
-            {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+            {isLoading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Send className="w-3.5 h-3.5" />
+            )}
             <span>Send</span>
           </button>
         </div>
